@@ -11,7 +11,7 @@
     font-family: 'Roboto', sans-serif;
     background-color: #f4f6f8;
     margin: 0;
-    padding: 0;
+    padding: 20px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -19,8 +19,8 @@
   }
 
   .container {
-    background-color: #ffffff;
-    padding: 40px;
+    background-color: #fff;
+    padding: 30px;
     border-radius: 12px;
     box-shadow: 0 4px 20px rgba(0,0,0,0.1);
     max-width: 900px;
@@ -43,7 +43,7 @@
 
   input[type="file"],
   input[type="number"] {
-    width: calc(100% - 20px);
+    width: 100%;
     padding: 10px;
     margin-top: 8px;
     border: 1px solid #ccc;
@@ -166,8 +166,11 @@ const downloadLink = document.getElementById('downloadLink');
 
 document.getElementById('videoUpload').addEventListener('change', function(e) {
   videoFile = e.target.files[0];
-  const url = URL.createObjectURL(videoFile);
-  videoPreview.src = url;
+  if (videoFile) {
+    const url = URL.createObjectURL(videoFile);
+    videoPreview.src = url;
+    videoPreview.style.display = 'block';
+  }
 });
 
 document.getElementById('previewBtn').addEventListener('click', () => {
@@ -184,21 +187,23 @@ document.getElementById('convertBtn').addEventListener('click', async () => {
     alert('Por favor, selecione um vídeo primeiro.');
     return;
   }
-  // Configurações de tamanho
+
+  // Tamanho desejado
   const width = parseInt(document.getElementById('width').value);
   const height = parseInt(document.getElementById('height').value);
 
-  // Inicializa ffmpeg
+  // Carregar ffmpeg se ainda não estiver carregado
   if (!ffmpeg.isLoaded()) {
     await ffmpeg.load();
   }
 
-  // Escreve o arquivo no ffmpeg
+  // Escrever arquivo no ffmpeg
   ffmpeg.FS('writeFile', 'input.mp4', await fetchFile(videoFile));
 
-  // Comando para converter vídeo em GIF
+  // Definir escala
   const sizeFilter = (width && height) ? `scale=${width}:${height}` : 'scale=320:-1';
 
+  // Executar conversão
   await ffmpeg.run(
     '-i', 'input.mp4',
     '-vf', `${sizeFilter},fps=10`,
@@ -206,18 +211,19 @@ document.getElementById('convertBtn').addEventListener('click', async () => {
     'output.gif'
   );
 
-  // Le o arquivo GIF gerado
+  // Ler arquivo GIF gerado
   const data = ffmpeg.FS('readFile', 'output.gif');
 
-  // Criando URL para o GIF
+  // Criar URL do GIF
   const gifBlob = new Blob([data.buffer], { type: 'image/gif' });
   const gifUrl = URL.createObjectURL(gifBlob);
   gifResult.src = gifUrl;
 
-  // Atualiza link para baixar
+  // Atualizar link para baixar
   downloadLink.href = gifUrl;
   downloadLink.style.display = 'inline-block';
 });
 </script>
+
 </body>
 </html>
